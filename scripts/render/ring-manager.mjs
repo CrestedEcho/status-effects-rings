@@ -83,7 +83,8 @@ export class StatusRingManager {
   }
 
   async refreshToken(token) {
-    if (!token || token.destroyed) return;
+    // Never create or overwrite rings for drag-preview ghost tokens!
+    if (!token || token.destroyed || token.isPreview) return;
     const cfg = getModuleConfig();
 
     this._syncCornerIcons(token, cfg.enabled && cfg.hideCornerIcons);
@@ -130,6 +131,8 @@ export class StatusRingManager {
     let state = this.rings.get(token.id);
 
     if (!state || state.container?.destroyed || state.token !== token) {
+      // ALWAYS destroy any previous container for this tokenId before creating a new one so nothing is ever orphaned!
+      if (state) this._removeStateContainer(state);
       state = this._createTokenRingState(token);
       this.rings.set(token.id, state);
     }
@@ -146,7 +149,7 @@ export class StatusRingManager {
 
     const buildId = ++state.buildId;
     const textures = await Promise.all(pages.map((page) => getRingPageTexture(page, 768)));
-    if (buildId !== state.buildId || state.container?.destroyed) return;
+    if (buildId !== state.buildId || state.container?.destroyed || this.rings.get(token.id) !== state) return;
 
     state.textures = textures;
     state.activeSprite.texture = textures[0];
@@ -158,6 +161,13 @@ export class StatusRingManager {
   _syncCornerIcons(token, hide) {
     if (!token?.effects) return;
     token.effects.visible = !hide;
+  }
+
+  _removeStateContainer(state) {
+    try {
+      state.container?.parent?.removeChild(state.container);
+      state.container?.destroy({ children: true });
+    } catch { /* ignore */ }
   }
 
   _createTokenRingState(token) {
@@ -177,8 +187,6 @@ export class StatusRingManager {
     container.addChild(activeSprite);
     container.addChild(nextSprite);
 
-    // Mount on canvas.primary strictly underneath token art (sortLayer < TOKENS)
-    // so upright and isometric token sprites ALWAYS render on top of their ring!
     const onPrimary = Boolean(canvas?.primary);
     if (onPrimary) {
       container.elevation = token.document?.elevation ?? 0;
@@ -214,9 +222,9 @@ export class StatusRingManager {
     const w = token.w || (token.document?.width ?? 1) * (canvas.grid?.size ?? 100);
     const h = token.h || (token.document?.height ?? 1) * (canvas.grid?.size ?? 100);
     if (state.onPrimary) {
-      // Follow token.mesh smoothly during movement animations, falling back to token.center
-      const cx = token.mesh ? token.mesh.x : (token.x + w / 2);
-      const cy = token.mesh ? token.mesh.y : (token.y + h / 2);
+      // Track the token's live ground-plane center smoothly during movement/drag animations
+      const cx = token.x + w / 2;
+      const cy = token.y + h / 2;
       state.container.position.set(cx, cy);
       const elev = token.document?.elevation ?? 0;
       if (state.container.elevation !== elev) {
@@ -243,25 +251,41 @@ export class StatusRingManager {
   }
 
   destroyToken(token) {
-    if (!token) return;
+    if (!token || token.isPreview) return;
     const state = this.rings.get(token.id);
     if (state) {
-      try {
-        state.container?.parent?.removeChild(state.container);
-        state.container?.destroy({ children: true });
-      } catch { /* ignore */ }
+      this._removeStateContainer(state);
       this.rings.delete(token.id);
+    }
+    // Safety sweep: remove any container on canvas.primary matching this token id
+    if (canvas?.primary?.children) {
+      const tag = `status-effects-rings:${token.id}`;
+      for (const child of [...canvas.primary.children]) {
+        if (child?.name === tag) {
+          try {
+            canvas.primary.removeChild(child);
+            child.destroy({ children: true });
+          } catch { /* ignore */ }
+        }
+      }
     }
   }
 
   destroyAll() {
     for (const state of this.rings.values()) {
-      try {
-        state.container?.parent?.removeChild(state.container);
-        state.container?.destroy({ children: true });
-      } catch { /* ignore */ }
+      this._removeStateContainer(state);
     }
     this.rings.clear();
+    if (canvas?.primary?.children) {
+      for (const child of [...canvas.primary.children]) {
+        if (child?.name?.startsWith("status-effects-rings:")) {
+          try {
+            canvas.primary.removeChild(child);
+            child.destroy({ children: true });
+          } catch { /* ignore */ }
+        }
+      }
+    }
   }
 
   _shouldRotate(token, mode) {
@@ -278,6 +302,7 @@ export class StatusRingManager {
     for (const [tokenId, state] of this.rings.entries()) {
       const token = state.token;
       if (!token || token.destroyed || state.container?.destroyed) {
+        this._removeStateContainer(state);
         this.rings.delete(tokenId);
         continue;
       }
@@ -285,7 +310,6 @@ export class StatusRingManager {
       state.container.visible = Boolean(token.visible);
       if (!state.container.visible) continue;
 
-      // Keep ring centered smoothly underneath the token as it moves/animates
       this._syncPosition(token, state);
 
       const targetSpeed = this._shouldRotate(token, cfg.rotationMode) ? cfg.rotationSpeed : 0;
