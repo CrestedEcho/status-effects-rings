@@ -1,0 +1,57 @@
+{
+  "SER": {
+    "Settings": {
+      "enabled": {
+        "name": "Enable Status Effect Rings",
+        "hint": "Render tabletop-style curved-text rings around tokens for active conditions, spells, spellsongs, and buffs."
+      },
+      "hideCornerIcons": {
+        "name": "Hide Default Corner Status Icons",
+        "hint": "Hide Foundry's small token corner status icons when Status Effect Rings are active."
+      },
+      "rotationMode": {
+        "name": "Ring Rotation Mode",
+        "hint": "When rings should smoothly rotate around tokens.",
+        "selected": "When Selected (Default)",
+        "selectedHover": "When Selected or Hovered",
+        "always": "Always Rotate",
+        "off": "Never Rotate"
+      },
+      "rotationSpeed": {
+        "name": "Rotation Speed",
+        "hint": "Radians per second when rotating (default 0.55)."
+      },
+      "cycleSeconds": {
+        "name": "Multi-Effect Cycle Interval (Seconds)",
+        "hint": "How long each ring page displays before smoothly crossfading when more than 3 effects or long labels are active."
+      },
+      "maxArcs": {
+        "name": "Maximum Simultaneous Arcs",
+        "hint": "Maximum effects shown around a single ring at once before cycling (1 = full ring, 2 = halves, 3 = thirds)."
+      },
+      "ringScale": {
+        "name": "Ring Diameter Scale",
+        "hint": "Size of the ring relative to the token's grid footprint (default 1.18)."
+      },
+      "deadFullRing": {
+        "name": "Full Ring for Dead",
+        "hint": "When a token is Dead, give the Dead skeleton ring its own full 360° page first."
+      },
+      "showEnemyEffects": {
+        "name": "Show Non-Hidden Effects on Hostile Tokens",
+        "hint": "Display active conditions and visible combat effects on hostile/neutral tokens to players (GM-only/hidden effects stay hidden)."
+      },
+      "customOverrides": {
+        "name": "Custom Effect Overrides (JSON)",
+        "hint": "Optional JSON map of lowercase effect name or status ID to { color, texture, label, hidden }."
+      }
+    },
+    "EffectConfig": {
+      "section": "Status Effects Ring",
+      "color": "Ring Color",
+      "texture": "Ring Texture Image",
+      "label": "Custom Ring Label",
+      "hidden": "Hide from Status Ring"
+    }
+  }
+}

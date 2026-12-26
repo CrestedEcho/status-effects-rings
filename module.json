@@ -1,0 +1,26 @@
+{
+  "id": "status-effects-rings",
+  "title": "Status Effects Rings",
+  "description": "Replaces tiny corner status icons with animated, tabletop-inspired curved-text condition rings (up to 3 arc segments with smooth cycling, custom tileable ring textures, selection rotation, and isometric ground-plane support). System-agnostic with built-in Sword World 2.5 (sw25-ce) presets.",
+  "version": "0.1.0",
+  "authors": [
+    { "name": "CrestedEcho" }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/CrestedEcho/status-effects-rings",
+  "manifest": "https://github.com/CrestedEcho/status-effects-rings/releases/latest/download/module.json",
+  "download": "https://github.com/CrestedEcho/status-effects-rings/releases/download/v0.1.0/module.zip"
+}
