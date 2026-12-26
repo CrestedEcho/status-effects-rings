@@ -81,8 +81,8 @@ export class StatusRingManagerApp extends BaseApp {
       resizable: true,
     },
     position: {
-      width: 590,
-      height: "auto",
+      width: 640,
+      height: 740,
     },
   };
 
@@ -239,13 +239,13 @@ export class StatusRingManagerApp extends BaseApp {
         </div>
       </div>
 
-      <div class="ser-section">
+      <div class="ser-section ser-grow">
         <div class="ser-section-header">Premade Ring Materials (${PREMADE_RINGS.length} Built-In)</div>
-        <div class="ser-tabs" style="flex-wrap:wrap">${groupTabsHtml}</div>
-        <div class="ser-premade-grid" style="max-height:118px">${premadeHtml}</div>
+        <div class="ser-tabs">${groupTabsHtml}</div>
+        <div class="ser-premade-grid">${premadeHtml}</div>
       </div>
 
-      <div class="ser-section">
+      <div class="ser-section ser-grow">
         <div class="ser-section-header">
           <span>Saved Rings</span>
           ${isGM ? `
@@ -259,7 +259,7 @@ export class StatusRingManagerApp extends BaseApp {
       </div>
 
       ${activeRingsHtml ? `
-        <div class="ser-section">
+        <div class="ser-section ser-active-section">
           <div class="ser-section-header">
             <span>Active Custom Rings on Target Token(s)</span>
             <button type="button" class="ser-btn danger" data-action="clear-all-applied">Clear All</button>
