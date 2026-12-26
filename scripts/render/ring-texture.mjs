@@ -93,8 +93,8 @@ function drawCurvedArcText(ctx, text, cx, cy, radius, centerAngle, maxSpanRad, f
   const haloPad = 0.09;
   const haloHalf = Math.min(maxSpanRad * 0.52, totalAngle * 0.5 + haloPad);
   ctx.arc(cx, cy, radius, centerAngle - haloHalf, centerAngle + haloHalf);
-  ctx.strokeStyle = "rgba(8, 8, 12, 0.52)";
-  ctx.lineWidth = activeFontSize * 1.18;
+  ctx.strokeStyle = "rgba(5, 5, 10, 0.68)";
+  ctx.lineWidth = activeFontSize * 1.24;
   ctx.lineCap = "round";
   ctx.stroke();
   ctx.restore();
@@ -113,7 +113,7 @@ function drawCurvedArcText(ctx, text, cx, cy, radius, centerAngle, maxSpanRad, f
 
     // Crisp black outline + soft drop shadow + pure white raised lettering
     ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(4, activeFontSize * 0.22);
+    ctx.lineWidth = Math.max(5, activeFontSize * 0.25);
     ctx.strokeStyle = "rgba(5, 5, 8, 0.96)";
     ctx.strokeText(ch, 0, 0);
 
@@ -130,7 +130,7 @@ function drawCurvedArcText(ctx, text, cx, cy, radius, centerAngle, maxSpanRad, f
 /**
  * Draw a complete ring page (1, 2, or 3 arc segments) onto an offscreen canvas.
  */
-export async function renderRingPageCanvas(pageEntries, size = 512) {
+export async function renderRingPageCanvas(pageEntries, size = 768) {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -138,8 +138,8 @@ export async function renderRingPageCanvas(pageEntries, size = 512) {
 
   const cx = size / 2;
   const cy = size / 2;
-  const outerR = size * 0.475;
-  const innerR = size * 0.345;
+  const outerR = size * 0.485;
+  const innerR = size * 0.315;
   const midR = (outerR + innerR) / 2;
   const bandW = outerR - innerR;
 
@@ -241,7 +241,7 @@ export async function renderRingPageCanvas(pageEntries, size = 512) {
     ctx.restore();
 
     // 6. Curved uppercase label(s)
-    const fontSize = Math.round(bandW * 0.62);
+    const fontSize = Math.round(bandW * 0.66);
     if (count === 1) {
       // Full ring: print cleanly at bottom (front) AND top (back) just like tabletop rings!
       drawCurvedArcText(ctx, entry.label, cx, cy, midR, Math.PI / 2, Math.PI * 0.82, fontSize, true);
@@ -261,7 +261,7 @@ export async function renderRingPageCanvas(pageEntries, size = 512) {
 /**
  * Get or build a cached PIXI.Texture for a given ring page signature.
  */
-export async function getRingPageTexture(pageEntries, size = 512) {
+export async function getRingPageTexture(pageEntries, size = 768) {
   const key = JSON.stringify(
     pageEntries.map((e) => [e.label, e.color, e.texture ?? ""])
   ) + `@${size}`;

@@ -28,6 +28,31 @@ export function registerSettings(onChange) {
     },
   });
 
+  game.settings.register(MODULE_ID, "ringPlacement", {
+    name: "SER.Settings.ringPlacement.name",
+    hint: "SER.Settings.ringPlacement.hint",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: {
+      outside: "SER.Settings.ringPlacement.outside",
+      inside: "SER.Settings.ringPlacement.inside",
+    },
+    default: "outside",
+    onChange: trigger,
+  });
+
+  game.settings.register(MODULE_ID, "ringScale", {
+    name: "SER.Settings.ringScale.name",
+    hint: "SER.Settings.ringScale.hint",
+    scope: "client",
+    config: true,
+    type: Number,
+    range: { min: 0.75, max: 1.6, step: 0.02 },
+    default: 1.0,
+    onChange: trigger,
+  });
+
   game.settings.register(MODULE_ID, "hideCornerIcons", {
     name: "SER.Settings.hideCornerIcons.name",
     hint: "SER.Settings.hideCornerIcons.hint",
@@ -85,17 +110,6 @@ export function registerSettings(onChange) {
     onChange: trigger,
   });
 
-  game.settings.register(MODULE_ID, "ringScale", {
-    name: "SER.Settings.ringScale.name",
-    hint: "SER.Settings.ringScale.hint",
-    scope: "client",
-    config: true,
-    type: Number,
-    range: { min: 0.9, max: 1.6, step: 0.02 },
-    default: 1.18,
-    onChange: trigger,
-  });
-
   game.settings.register(MODULE_ID, "deadFullRing", {
     name: "SER.Settings.deadFullRing.name",
     hint: "SER.Settings.deadFullRing.hint",
@@ -140,12 +154,13 @@ export function getModuleConfig() {
   return {
     enabled: Boolean(game.settings.get(MODULE_ID, "enabled")),
     allowPlayerCustomRings: Boolean(game.settings.get(MODULE_ID, "allowPlayerCustomRings")),
+    ringPlacement: String(game.settings.get(MODULE_ID, "ringPlacement") || "outside"),
+    ringScale: Number(game.settings.get(MODULE_ID, "ringScale") || 1.0),
     hideCornerIcons: Boolean(game.settings.get(MODULE_ID, "hideCornerIcons")),
     rotationMode: String(game.settings.get(MODULE_ID, "rotationMode") || "selected"),
     rotationSpeed: Number(game.settings.get(MODULE_ID, "rotationSpeed") || 0.55),
     cycleSeconds: Math.max(1.0, Number(game.settings.get(MODULE_ID, "cycleSeconds") || 3.0)),
     maxArcs: Math.max(1, Math.min(3, Number(game.settings.get(MODULE_ID, "maxArcs") || 3))),
-    ringScale: Number(game.settings.get(MODULE_ID, "ringScale") || 1.18),
     deadFullRing: Boolean(game.settings.get(MODULE_ID, "deadFullRing")),
     showEnemyEffects: Boolean(game.settings.get(MODULE_ID, "showEnemyEffects")),
     customOverrides,

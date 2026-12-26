@@ -123,7 +123,7 @@ export class StatusRingManager {
       this.rings.set(token.id, state);
     }
 
-    this._positionContainer(token, state, cfg.ringScale);
+    this._positionContainer(token, state, cfg);
 
     if (state.signature === signature) return;
     state.signature = signature;
@@ -134,7 +134,7 @@ export class StatusRingManager {
     state.fading = false;
 
     const buildId = ++state.buildId;
-    const textures = await Promise.all(pages.map((page) => getRingPageTexture(page, 512)));
+    const textures = await Promise.all(pages.map((page) => getRingPageTexture(page, 768)));
     if (buildId !== state.buildId || state.container?.destroyed) return;
 
     state.textures = textures;
@@ -187,10 +187,26 @@ export class StatusRingManager {
     };
   }
 
-  _positionContainer(token, state, ringScale) {
+  _positionContainer(token, state, cfg) {
     const w = token.w || (token.document?.width ?? 1) * (canvas.grid?.size ?? 100);
     const h = token.h || (token.document?.height ?? 1) * (canvas.grid?.size ?? 100);
-    const diameter = Math.max(w, h) * ringScale;
+    const isOutside = cfg.ringPlacement !== "inside";
+    const baseMultiplier = isOutside ? 1.56 : 1.18;
+    const diameter = Math.max(w, h) * baseMultiplier * (cfg.ringScale || 1.0);
+
+    // Layer order: "outside" places ring cleanly above the yellow selection border;
+    // "inside" keeps it compact underneath token.border.
+    if (state.container.parent === token) {
+      if (isOutside) {
+        const borderIdx = token.border ? token.children.indexOf(token.border) : -1;
+        const targetIdx = borderIdx >= 0 ? Math.min(token.children.length - 1, borderIdx + 1) : token.children.length - 1;
+        token.setChildIndex(state.container, targetIdx);
+        state.container.zIndex = 5;
+      } else {
+        token.setChildIndex(state.container, 0);
+        state.container.zIndex = -10;
+      }
+    }
 
     state.container.position.set(w / 2, h / 2);
     state.activeSprite.width = diameter;

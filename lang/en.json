@@ -38,7 +38,7 @@
       },
       "ringScale": {
         "name": "Ring Diameter Scale",
-        "hint": "Size of the ring relative to the token's grid footprint (default 1.18)."
+        "hint": "Fine-tune the ring diameter multiplier (default 1.00 applies the chosen placement preset cleanly)."
       },
       "deadFullRing": {
         "name": "Full Ring for Dead",
@@ -51,6 +51,12 @@
       "customOverrides": {
         "name": "Custom Effect Overrides (JSON)",
         "hint": "Optional JSON map of lowercase effect name or status ID to { color, texture, label, hidden }."
+      },
+      "ringPlacement": {
+        "name": "Ring Placement (Selection Border)",
+        "hint": "Choose whether the ring wraps outside and above the yellow selection square (clearer on isometric maps) or sits compactly underneath it.",
+        "outside": "Outside Selection Square (Clearer / Isometric-Friendly)",
+        "inside": "Inside / Under Selection Square (Compact)"
       }
     },
     "EffectConfig": {
