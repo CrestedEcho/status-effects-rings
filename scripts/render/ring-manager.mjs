@@ -26,7 +26,18 @@ function resolveOriginItemType(effect, actor) {
 }
 
 /**
+ * Compute the PrimaryCanvasGroup sortLayer strictly underneath token art (TOKENS = 700)
+ * and above map background / floor tiles (TILES = 500, DRAWINGS = 600).
+ */
+function getUnderTokenSortLayer() {
+  const tokenLayer = globalThis.PrimaryCanvasGroup?.SORT_LAYERS?.TOKENS ?? 700;
+  return tokenLayer - 50;
+}
+
+/**
  * Manages ground-plane Status Effects Rings across all tokens on the Foundry canvas.
+ * Rings mount on canvas.primary strictly underneath token art so upright/isometric
+ * token sprites stand cleanly on top of their condition rings.
  */
 export class StatusRingManager {
   constructor() {
@@ -97,7 +108,7 @@ export class StatusRingManager {
       resolveOriginItemType: (eff) => resolveOriginItemType(eff, actor),
     });
 
-    // Merge token-applied custom rings from the Effect Ring Manager
+    // Also render any legacy v0.2.2 token-flag rings until cleared
     const appliedCustom = token.document?.getFlag?.(MODULE_ID, "appliedRings") ?? [];
     if (Array.isArray(appliedCustom) && appliedCustom.length > 0) {
       for (const ring of appliedCustom) {
@@ -151,10 +162,9 @@ export class StatusRingManager {
 
   _createTokenRingState(token) {
     const container = new PIXI.Container();
-    container.name = "status-effects-rings";
+    container.name = `status-effects-rings:${token.id}`;
     container.eventMode = "none";
     container.interactiveChildren = false;
-    container.zIndex = -10;
 
     const activeSprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
     activeSprite.anchor.set(0.5, 0.5);
@@ -167,11 +177,24 @@ export class StatusRingManager {
     container.addChild(activeSprite);
     container.addChild(nextSprite);
 
-    token.addChildAt(container, 0);
+    // Mount on canvas.primary strictly underneath token art (sortLayer < TOKENS)
+    // so upright and isometric token sprites ALWAYS render on top of their ring!
+    const onPrimary = Boolean(canvas?.primary);
+    if (onPrimary) {
+      container.elevation = token.document?.elevation ?? 0;
+      container.sortLayer = getUnderTokenSortLayer();
+      container.sort = (token.mesh?.sort ?? 0) - 1;
+      canvas.primary.addChild(container);
+      canvas.primary.sortDirty = true;
+    } else {
+      container.zIndex = -10;
+      token.addChildAt(container, 0);
+    }
 
     return {
       token,
       container,
+      onPrimary,
       activeSprite,
       nextSprite,
       pages: [],
@@ -187,6 +210,24 @@ export class StatusRingManager {
     };
   }
 
+  _syncPosition(token, state) {
+    const w = token.w || (token.document?.width ?? 1) * (canvas.grid?.size ?? 100);
+    const h = token.h || (token.document?.height ?? 1) * (canvas.grid?.size ?? 100);
+    if (state.onPrimary) {
+      // Follow token.mesh smoothly during movement animations, falling back to token.center
+      const cx = token.mesh ? token.mesh.x : (token.x + w / 2);
+      const cy = token.mesh ? token.mesh.y : (token.y + h / 2);
+      state.container.position.set(cx, cy);
+      const elev = token.document?.elevation ?? 0;
+      if (state.container.elevation !== elev) {
+        state.container.elevation = elev;
+        if (canvas?.primary) canvas.primary.sortDirty = true;
+      }
+    } else {
+      state.container.position.set(w / 2, h / 2);
+    }
+  }
+
   _positionContainer(token, state, cfg) {
     const w = token.w || (token.document?.width ?? 1) * (canvas.grid?.size ?? 100);
     const h = token.h || (token.document?.height ?? 1) * (canvas.grid?.size ?? 100);
@@ -194,25 +235,7 @@ export class StatusRingManager {
     const baseMultiplier = isOutside ? 1.56 : 1.18;
     const diameter = Math.max(w, h) * baseMultiplier * (cfg.ringScale || 1.0);
 
-    // Layer order: "outside" places ring cleanly above the yellow selection border;
-    // "inside" keeps it compact underneath token.border.
-    if (state.container.parent === token) {
-      if (isOutside) {
-        const borderIdx = token.border ? token.children.indexOf(token.border) : -1;
-        const targetIdx = borderIdx >= 0 ? Math.min(token.children.length - 1, borderIdx + 1) : token.children.length - 1;
-        if (token.children.indexOf(state.container) !== targetIdx) {
-          token.setChildIndex(state.container, targetIdx);
-        }
-        state.container.zIndex = 5;
-      } else {
-        if (token.children.indexOf(state.container) !== 0) {
-          token.setChildIndex(state.container, 0);
-        }
-        state.container.zIndex = -10;
-      }
-    }
-
-    state.container.position.set(w / 2, h / 2);
+    this._syncPosition(token, state);
     state.activeSprite.width = diameter;
     state.activeSprite.height = diameter;
     state.nextSprite.width = diameter;
@@ -261,6 +284,9 @@ export class StatusRingManager {
 
       state.container.visible = Boolean(token.visible);
       if (!state.container.visible) continue;
+
+      // Keep ring centered smoothly underneath the token as it moves/animates
+      this._syncPosition(token, state);
 
       const targetSpeed = this._shouldRotate(token, cfg.rotationMode) ? cfg.rotationSpeed : 0;
       const accel = 6.0;
