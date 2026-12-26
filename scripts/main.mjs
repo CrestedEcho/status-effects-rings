@@ -1,11 +1,21 @@
 import { MODULE_ID } from "../data/presets.mjs";
-import { registerSettings } from "./settings.mjs";
+import { registerSettings, getModuleConfig } from "./settings.mjs";
 import { registerSocketHandlers } from "./socket.mjs";
 import { StatusRingManager } from "./render/ring-manager.mjs";
 import { StatusRingManagerApp } from "./apps/ring-manager-app.mjs";
 
 const manager = new StatusRingManager();
 let ringManagerApp = null;
+let uiRefreshTimer = null;
+
+function scheduleManagerUiRefresh() {
+  if (!ringManagerApp?.rendered) return;
+  if (uiRefreshTimer) clearTimeout(uiRefreshTimer);
+  uiRefreshTimer = setTimeout(() => {
+    uiRefreshTimer = null;
+    if (ringManagerApp?.rendered) ringManagerApp.render({ force: true });
+  }, 60);
+}
 
 function openRingManager() {
   const allowed = game.user?.isGM || game.settings.get(MODULE_ID, "allowPlayerCustomRings");
@@ -36,10 +46,6 @@ Hooks.once("ready", () => {
   }
 });
 
-/**
- * Add the square Effect Ring Manager button under Foundry's Token Controls menu.
- * Supports both Foundry v13+ object controls and v12 array controls.
- */
 Hooks.on("getSceneControlButtons", (controls) => {
   const allowed = game.user?.isGM || game.settings.get(MODULE_ID, "allowPlayerCustomRings");
   if (!allowed) return;
@@ -83,33 +89,38 @@ Hooks.on("drawToken", (token) => {
   manager.refreshToken(token);
 });
 
+// Keep refreshToken ultra-cheap: only sync corner icon visibility, never rebuild rings per frame!
 Hooks.on("refreshToken", (token) => {
-  manager.refreshToken(token);
+  if (!token?.effects) return;
+  const cfg = getModuleConfig();
+  const shouldHide = cfg.enabled && cfg.hideCornerIcons;
+  if (token.effects.visible === shouldHide) {
+    token.effects.visible = !shouldHide;
+  }
 });
 
 Hooks.on("updateToken", (tokenDoc, changes) => {
-  if (changes?.flags?.[MODULE_ID] !== undefined || changes?.hidden !== undefined) {
-    const token = tokenDoc.object ?? canvas?.tokens?.get(tokenDoc.id);
-    if (token) manager.refreshToken(token);
-    if (ringManagerApp?.rendered) ringManagerApp.render({ force: true });
-  }
+  const relevant =
+    changes?.flags?.[MODULE_ID] !== undefined ||
+    changes?.hidden !== undefined ||
+    changes?.width !== undefined ||
+    changes?.height !== undefined;
+  if (!relevant) return;
+  const token = tokenDoc.object ?? canvas?.tokens?.get(tokenDoc.id);
+  if (token) manager.refreshToken(token);
+  scheduleManagerUiRefresh();
 });
 
 Hooks.on("destroyToken", (token) => {
   manager.destroyToken(token);
 });
 
-Hooks.on("controlToken", (token) => {
-  manager.refreshToken(token);
-  if (ringManagerApp?.rendered) ringManagerApp.render({ force: true });
+Hooks.on("controlToken", () => {
+  scheduleManagerUiRefresh();
 });
 
 Hooks.on("targetToken", () => {
-  if (ringManagerApp?.rendered) ringManagerApp.render({ force: true });
-});
-
-Hooks.on("hoverToken", (token) => {
-  manager.refreshToken(token);
+  scheduleManagerUiRefresh();
 });
 
 function refreshFromEffect(effect) {
@@ -120,16 +131,13 @@ function refreshFromEffect(effect) {
   } else if (parent.documentName === "Item" && parent.parent?.documentName === "Actor") {
     manager.refreshActor(parent.parent);
   }
+  scheduleManagerUiRefresh();
 }
 
 Hooks.on("createActiveEffect", refreshFromEffect);
 Hooks.on("updateActiveEffect", refreshFromEffect);
 Hooks.on("deleteActiveEffect", refreshFromEffect);
 
-/**
- * Inject per-effect Status Effects Ring controls (color, custom texture path, label, hidden)
- * into Foundry's ActiveEffectConfig sheet.
- */
 Hooks.on("renderActiveEffectConfig", (app, html) => {
   const root = html instanceof HTMLElement ? html : html?.[0];
   if (!root || root.querySelector(".ser-effect-config")) return;

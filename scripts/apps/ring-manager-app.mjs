@@ -35,6 +35,42 @@ function getActiveTargetTokens() {
   return Array.from(map.values());
 }
 
+/**
+ * Collect all removable custom rings on a token (real Actor ActiveEffects + any legacy token-flag rings).
+ */
+function getRemovableRingsForToken(token) {
+  const list = [];
+  const actor = token.actor;
+  if (actor?.effects) {
+    for (const eff of actor.effects) {
+      const f = eff.flags?.[MODULE_ID];
+      if (!f?.customRing) continue;
+      list.push({
+        kind: "effect",
+        effectId: eff.id,
+        ringId: f.ringId ?? eff.id,
+        label: String(f.label ?? eff.name ?? "RING").toUpperCase(),
+        color: f.color ?? "#2a7f9e",
+        texture: f.texture ?? "",
+      });
+    }
+  }
+  const legacy = token.document?.getFlag?.(MODULE_ID, "appliedRings") ?? [];
+  if (Array.isArray(legacy)) {
+    for (const r of legacy) {
+      list.push({
+        kind: "legacy",
+        effectId: "",
+        ringId: r.id ?? r.label,
+        label: String(r.label ?? "RING").toUpperCase(),
+        color: r.color ?? "#2a7f9e",
+        texture: r.texture ?? "",
+      });
+    }
+  }
+  return list;
+}
+
 export class StatusRingManagerApp extends BaseApp {
   static DEFAULT_OPTIONS = {
     id: "status-effects-rings-manager",
@@ -59,8 +95,10 @@ export class StatusRingManagerApp extends BaseApp {
       texture: `${TEXTURE_BASE}/spellsong.webp`,
       anim: "flow",
     };
-    this.activeTab = "mine"; // "mine" | "all" (GM only)
+    this.activeTab = "mine";
     this.premadeGroup = "All";
+    this._previewTimer = null;
+    this._previewSeq = 0;
   }
 
   async _renderHTML() {
@@ -76,31 +114,26 @@ export class StatusRingManagerApp extends BaseApp {
       ? targetTokens.map((t) => foundry.utils.escapeHTML(t.name)).join(", ")
       : "None — select an ally token or target (T) any ally/enemy token on the map";
 
-    const activeRingsHtml = targetTokens.length
-      ? targetTokens
-          .map((t) => {
-            const applied = t.document?.getFlag(MODULE_ID, "appliedRings") ?? [];
-            if (!applied.length) return "";
-            return applied
-              .map(
-                (r) => `
-                <div class="ser-item">
-                  <div class="ser-item-info">
-                    <span class="ser-swatch" style="background-color:${foundry.utils.escapeHTML(r.color)};${r.texture ? `background-image:url('${foundry.utils.escapeHTML(r.texture)}')` : ""}"></span>
-                    <div>
-                      <div class="ser-item-label">${foundry.utils.escapeHTML(r.label)}</div>
-                      <div class="ser-item-meta">On ${foundry.utils.escapeHTML(t.name)}</div>
-                    </div>
-                  </div>
-                  <div class="ser-item-actions">
-                    <button type="button" class="ser-btn danger" data-action="remove-applied" data-token-id="${t.id}" data-ring-id="${foundry.utils.escapeHTML(r.id)}">Remove</button>
-                  </div>
-                </div>`
-              )
-              .join("");
-          })
-          .join("")
-      : "";
+    const activeRows = [];
+    for (const t of targetTokens) {
+      const rings = getRemovableRingsForToken(t);
+      for (const r of rings) {
+        activeRows.push(`
+          <div class="ser-item">
+            <div class="ser-item-info">
+              <span class="ser-swatch" style="background-color:${foundry.utils.escapeHTML(r.color)};${r.texture ? `background-image:url('${foundry.utils.escapeHTML(r.texture)}')` : ""}"></span>
+              <div>
+                <div class="ser-item-label">${foundry.utils.escapeHTML(r.label)}</div>
+                <div class="ser-item-meta">On ${foundry.utils.escapeHTML(t.name)}${r.kind === "legacy" ? " (legacy)" : ""}</div>
+              </div>
+            </div>
+            <div class="ser-item-actions">
+              <button type="button" class="ser-btn danger" data-action="remove-applied" data-token-id="${t.id}" data-effect-id="${foundry.utils.escapeHTML(r.effectId)}" data-ring-id="${foundry.utils.escapeHTML(r.ringId)}">Remove</button>
+            </div>
+          </div>`);
+      }
+    }
+    const activeRingsHtml = activeRows.join("");
 
     let savedHtml = "";
     if (this.activeTab === "all" && isGM) {
@@ -227,7 +260,10 @@ export class StatusRingManagerApp extends BaseApp {
 
       ${activeRingsHtml ? `
         <div class="ser-section">
-          <div class="ser-section-header">Active Custom Rings on Target Token(s)</div>
+          <div class="ser-section-header">
+            <span>Active Custom Rings on Target Token(s)</span>
+            <button type="button" class="ser-btn danger" data-action="clear-all-applied">Clear All</button>
+          </div>
           <div class="ser-list">${activeRingsHtml}</div>
         </div>
       ` : ""}
@@ -237,19 +273,30 @@ export class StatusRingManagerApp extends BaseApp {
 
   _replaceHTML(result, content) {
     content.replaceChildren(result);
-    this._bindEvents(content);
-    this._updatePreview(content);
+    // IMPORTANT: Bind events to `result` (fresh inner wrapper), NEVER `content`, so listeners never stack!
+    this._bindEvents(result);
+    this._updatePreviewImmediate(result);
   }
 
-  async _updatePreview(root) {
+  _schedulePreview(root) {
+    if (this._previewTimer) clearTimeout(this._previewTimer);
+    this._previewTimer = setTimeout(() => {
+      this._previewTimer = null;
+      this._updatePreviewImmediate(root);
+    }, 80);
+  }
+
+  async _updatePreviewImmediate(root) {
     const target = root.querySelector("#ser-preview-canvas");
     if (!target) return;
+    const seq = ++this._previewSeq;
     const entry = {
       label: (this.draft.label || "RING").toUpperCase(),
       color: this.draft.color || "#2a7f9e",
       texture: this.draft.texture || null,
     };
     const rendered = await renderRingPageCanvas([entry], 256);
+    if (seq !== this._previewSeq || !target.isConnected) return;
     const ctx = target.getContext("2d");
     ctx.clearRect(0, 0, target.width, target.height);
     ctx.drawImage(rendered, 0, 0);
@@ -263,13 +310,13 @@ export class StatusRingManagerApp extends BaseApp {
 
     labelInput?.addEventListener("input", (e) => {
       this.draft.label = e.target.value;
-      this._updatePreview(root);
+      this._schedulePreview(root);
     });
 
     colorPicker?.addEventListener("input", (e) => {
       this.draft.color = e.target.value;
       if (colorHex) colorHex.value = e.target.value;
-      this._updatePreview(root);
+      this._schedulePreview(root);
     });
 
     colorHex?.addEventListener("input", (e) => {
@@ -277,13 +324,13 @@ export class StatusRingManagerApp extends BaseApp {
       if (/^#[0-9a-fA-F]{6}$/.test(val)) {
         this.draft.color = val;
         if (colorPicker) colorPicker.value = val;
-        this._updatePreview(root);
+        this._schedulePreview(root);
       }
     });
 
     textureInput?.addEventListener("change", (e) => {
       this.draft.texture = e.target.value.trim() || null;
-      this._updatePreview(root);
+      this._schedulePreview(root);
     });
 
     root.addEventListener("click", async (ev) => {
@@ -305,7 +352,7 @@ export class StatusRingManagerApp extends BaseApp {
           callback: (path) => {
             this.draft.texture = path;
             if (textureInput) textureInput.value = path;
-            this._updatePreview(root);
+            this._updatePreviewImmediate(root);
           },
         });
         fp.browse();
@@ -349,7 +396,6 @@ export class StatusRingManagerApp extends BaseApp {
         for (const t of targets) {
           await applyCustomRingToToken(t, ring);
         }
-        this.render({ force: true });
         return;
       }
 
@@ -366,7 +412,6 @@ export class StatusRingManagerApp extends BaseApp {
         for (const t of targets) {
           await applyCustomRingToToken(t, found);
         }
-        this.render({ force: true });
         return;
       }
 
@@ -398,8 +443,18 @@ export class StatusRingManagerApp extends BaseApp {
       if (action === "remove-applied") {
         const token = canvas?.tokens?.get(btn.dataset.tokenId);
         if (!token) return;
-        await removeCustomRingFromToken(token, btn.dataset.ringId);
-        this.render({ force: true });
+        await removeCustomRingFromToken(token, {
+          effectId: btn.dataset.effectId || null,
+          ringId: btn.dataset.ringId || null,
+        });
+        return;
+      }
+
+      if (action === "clear-all-applied") {
+        const targets = getActiveTargetTokens();
+        for (const t of targets) {
+          await removeCustomRingFromToken(t, { clearAll: true });
+        }
         return;
       }
 

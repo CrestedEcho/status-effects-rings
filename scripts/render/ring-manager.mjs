@@ -200,10 +200,14 @@ export class StatusRingManager {
       if (isOutside) {
         const borderIdx = token.border ? token.children.indexOf(token.border) : -1;
         const targetIdx = borderIdx >= 0 ? Math.min(token.children.length - 1, borderIdx + 1) : token.children.length - 1;
-        token.setChildIndex(state.container, targetIdx);
+        if (token.children.indexOf(state.container) !== targetIdx) {
+          token.setChildIndex(state.container, targetIdx);
+        }
         state.container.zIndex = 5;
       } else {
-        token.setChildIndex(state.container, 0);
+        if (token.children.indexOf(state.container) !== 0) {
+          token.setChildIndex(state.container, 0);
+        }
         state.container.zIndex = -10;
       }
     }
