@@ -1,9 +1,5 @@
-import {
-  MODULE_ID,
-  TEXTURE_BASE,
-  STATUS_PRESETS,
-  CATEGORY_PRESETS,
-} from "../../data/presets.mjs";
+import { MODULE_ID, TEXTURE_BASE } from "../../data/presets.mjs";
+import { PREMADE_GROUPS, PREMADE_RINGS } from "../../data/premade-library.mjs";
 import {
   normalizeCustomRing,
   upsertSavedRing,
@@ -17,33 +13,17 @@ import {
 
 const BaseApp = foundry?.applications?.api?.ApplicationV2 ?? Application;
 
-function getPremadeList() {
-  const list = [];
-  for (const [key, p] of Object.entries(STATUS_PRESETS)) {
-    list.push({
-      key,
-      name: p.label,
-      color: p.color,
-      texture: `${TEXTURE_BASE}/${p.texture}`,
-      anim: p.anim ?? "static",
-    });
-  }
-  for (const [key, p] of Object.entries(CATEGORY_PRESETS)) {
-    list.push({
-      key,
-      name: key.replace("-", " ").toUpperCase(),
-      color: p.color,
-      texture: `${TEXTURE_BASE}/${p.texture}`,
-      anim: p.anim ?? "static",
-    });
-  }
-  return list;
-}
+const GROUP_LABELS = {
+  All: "All (71)",
+  Core: "Core SW2.5",
+  Category: "Categories",
+  Combat: "Combat",
+  Gemstone: "Gemstones",
+  Material: "Metals & Craft",
+  Emotion: "Emotions",
+  Solid: "Solid Colors",
+};
 
-/**
- * Resolve all tokens the user intends to affect:
- * combines currently selected tokens AND currently targeted tokens (so players can easily target enemies with T!).
- */
 function getActiveTargetTokens() {
   const map = new Map();
   for (const t of canvas?.tokens?.controlled ?? []) {
@@ -65,7 +45,7 @@ export class StatusRingManagerApp extends BaseApp {
       resizable: true,
     },
     position: {
-      width: 560,
+      width: 590,
       height: "auto",
     },
   };
@@ -80,10 +60,14 @@ export class StatusRingManagerApp extends BaseApp {
       anim: "flow",
     };
     this.activeTab = "mine"; // "mine" | "all" (GM only)
+    this.premadeGroup = "All";
   }
 
   async _renderHTML() {
-    const premades = getPremadeList();
+    const premades = this.premadeGroup === "All"
+      ? PREMADE_RINGS
+      : PREMADE_RINGS.filter((p) => p.group === this.premadeGroup);
+
     const myRings = game.user.getFlag(MODULE_ID, "savedRings") ?? [];
     const targetTokens = getActiveTargetTokens();
     const isGM = Boolean(game.user.isGM);
@@ -92,7 +76,6 @@ export class StatusRingManagerApp extends BaseApp {
       ? targetTokens.map((t) => foundry.utils.escapeHTML(t.name)).join(", ")
       : "None — select an ally token or target (T) any ally/enemy token on the map";
 
-    // Build active applied custom rings list for the target tokens
     const activeRingsHtml = targetTokens.length
       ? targetTokens
           .map((t) => {
@@ -119,7 +102,6 @@ export class StatusRingManagerApp extends BaseApp {
           .join("")
       : "";
 
-    // Build saved rings list for active tab
     let savedHtml = "";
     if (this.activeTab === "all" && isGM) {
       const blocks = [];
@@ -167,19 +149,24 @@ export class StatusRingManagerApp extends BaseApp {
               </div>`
             )
             .join("")
-        : `<div class="ser-empty">No saved rings yet. Pick a premade style or upload a texture above, then click Save to My Rings.</div>`;
+        : `<div class="ser-empty">No saved rings yet. Pick a premade material or upload a texture above, then click Save to My Rings.</div>`;
     }
+
+    const groupTabsHtml = ["All", ...PREMADE_GROUPS]
+      .map(
+        (g) => `<button type="button" class="ser-tab ${this.premadeGroup === g ? "active" : ""}" data-action="premade-group" data-group="${foundry.utils.escapeHTML(g)}">${foundry.utils.escapeHTML(GROUP_LABELS[g] ?? g)}</button>`
+      )
+      .join("");
 
     const premadeHtml = premades
       .map(
         (p) => `
         <button type="button" class="ser-premade-chip" data-action="pick-premade"
-          data-label="${foundry.utils.escapeHTML(p.name)}"
+          data-label="${foundry.utils.escapeHTML(p.label)}"
           data-color="${foundry.utils.escapeHTML(p.color)}"
-          data-texture="${foundry.utils.escapeHTML(p.texture)}"
-          data-anim="${foundry.utils.escapeHTML(p.anim)}">
+          data-texture="${foundry.utils.escapeHTML(p.texture)}">
           <span class="ser-swatch" style="background-color:${foundry.utils.escapeHTML(p.color)};background-image:url('${foundry.utils.escapeHTML(p.texture)}')"></span>
-          <span>${foundry.utils.escapeHTML(p.name)}</span>
+          <span>${foundry.utils.escapeHTML(p.label)}</span>
         </button>`
       )
       .join("");
@@ -220,8 +207,9 @@ export class StatusRingManagerApp extends BaseApp {
       </div>
 
       <div class="ser-section">
-        <div class="ser-section-header">Premade Ring Styles (27 Built-In)</div>
-        <div class="ser-premade-grid">${premadeHtml}</div>
+        <div class="ser-section-header">Premade Ring Materials (${PREMADE_RINGS.length} Built-In)</div>
+        <div class="ser-tabs" style="flex-wrap:wrap">${groupTabsHtml}</div>
+        <div class="ser-premade-grid" style="max-height:118px">${premadeHtml}</div>
       </div>
 
       <div class="ser-section">
@@ -303,6 +291,12 @@ export class StatusRingManagerApp extends BaseApp {
       if (!btn) return;
       const action = btn.dataset.action;
 
+      if (action === "premade-group") {
+        this.premadeGroup = btn.dataset.group || "All";
+        this.render({ force: true });
+        return;
+      }
+
       if (action === "browse-texture") {
         const FP = foundry?.applications?.apps?.FilePicker?.implementation ?? FilePicker;
         const fp = new FP({
@@ -321,8 +315,6 @@ export class StatusRingManagerApp extends BaseApp {
       if (action === "pick-premade") {
         this.draft.color = btn.dataset.color;
         this.draft.texture = btn.dataset.texture;
-        this.draft.anim = btn.dataset.anim || "static";
-        // Only fill label if empty or still a default
         if (!this.draft.label.trim()) {
           this.draft.label = btn.dataset.label;
         }

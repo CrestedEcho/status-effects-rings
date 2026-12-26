@@ -1,0 +1,570 @@
+[
+  {
+    "id": "dead",
+    "label": "DEAD",
+    "base": "#16161a",
+    "rim": "#4a4a55",
+    "group": "Core",
+    "file": "textures/dead.webp"
+  },
+  {
+    "id": "unconscious",
+    "label": "UNCONSCIOUS",
+    "base": "#3a1c2e",
+    "rim": "#8e4a73",
+    "group": "Core",
+    "file": "textures/unconscious.webp"
+  },
+  {
+    "id": "asleep",
+    "label": "ASLEEP",
+    "base": "#2b3a67",
+    "rim": "#6c87d4",
+    "group": "Core",
+    "file": "textures/asleep.webp"
+  },
+  {
+    "id": "petrified",
+    "label": "PETRIFIED",
+    "base": "#5b5e64",
+    "rim": "#9ea2aa",
+    "group": "Core",
+    "file": "textures/petrified.webp"
+  },
+  {
+    "id": "entangled",
+    "label": "ENTANGLED",
+    "base": "#284c2c",
+    "rim": "#66a86d",
+    "group": "Core",
+    "file": "textures/entangled.webp"
+  },
+  {
+    "id": "prone",
+    "label": "PRONE",
+    "base": "#764827",
+    "rim": "#c88856",
+    "group": "Core",
+    "file": "textures/prone.webp"
+  },
+  {
+    "id": "blinded",
+    "label": "BLINDED",
+    "base": "#2c2438",
+    "rim": "#766591",
+    "group": "Core",
+    "file": "textures/blinded.webp"
+  },
+  {
+    "id": "invisible",
+    "label": "INVISIBLE",
+    "base": "#4f6d8a",
+    "rim": "#9cc1e3",
+    "group": "Core",
+    "file": "textures/invisible.webp"
+  },
+  {
+    "id": "flying",
+    "label": "FLYING",
+    "base": "#2b77a6",
+    "rim": "#7ac8f5",
+    "group": "Core",
+    "file": "textures/flying.webp"
+  },
+  {
+    "id": "stun",
+    "label": "STUNNED",
+    "base": "#b58918",
+    "rim": "#f5d36c",
+    "group": "Core",
+    "file": "textures/stun.webp"
+  },
+  {
+    "id": "fear",
+    "label": "FRIGHTENED",
+    "base": "#652656",
+    "rim": "#b85ea2",
+    "group": "Core",
+    "file": "textures/fear.webp"
+  },
+  {
+    "id": "frenzy",
+    "label": "FRENZIED",
+    "base": "#a82020",
+    "rim": "#f06556",
+    "group": "Core",
+    "file": "textures/frenzy.webp"
+  },
+  {
+    "id": "confused",
+    "label": "CONFUSED",
+    "base": "#7e4396",
+    "rim": "#c88be0",
+    "group": "Core",
+    "file": "textures/confused.webp"
+  },
+  {
+    "id": "charmed",
+    "label": "CHARMED",
+    "base": "#b83e7a",
+    "rim": "#f58ec0",
+    "group": "Core",
+    "file": "textures/charmed.webp"
+  },
+  {
+    "id": "hungry",
+    "label": "HUNGRY",
+    "base": "#7d6233",
+    "rim": "#c7a469",
+    "group": "Core",
+    "file": "textures/hungry.webp"
+  },
+  {
+    "id": "intoxicated",
+    "label": "INTOXICATED",
+    "base": "#a66a22",
+    "rim": "#e8af64",
+    "group": "Core",
+    "file": "textures/intoxicated.webp"
+  },
+  {
+    "id": "poison",
+    "label": "POISONED",
+    "base": "#257831",
+    "rim": "#72db6b",
+    "group": "Core",
+    "file": "textures/poison.webp"
+  },
+  {
+    "id": "curse",
+    "label": "CURSED",
+    "base": "#4a1966",
+    "rim": "#a75cd4",
+    "group": "Core",
+    "file": "textures/curse.webp"
+  },
+  {
+    "id": "disease",
+    "label": "DISEASED",
+    "base": "#5c6f22",
+    "rim": "#a8c255",
+    "group": "Core",
+    "file": "textures/disease.webp"
+  },
+  {
+    "id": "spellsong",
+    "label": "SPELLSONG",
+    "base": "#237391",
+    "rim": "#6fd0f2",
+    "group": "Category",
+    "file": "textures/spellsong.webp"
+  },
+  {
+    "id": "technique",
+    "label": "TECHNIQUE",
+    "base": "#a85214",
+    "rim": "#f09956",
+    "group": "Category",
+    "file": "textures/technique.webp"
+  },
+  {
+    "id": "alchemy",
+    "label": "ALCHEMY",
+    "base": "#1b6e5d",
+    "rim": "#5fd1b8",
+    "group": "Category",
+    "file": "textures/alchemy.webp"
+  },
+  {
+    "id": "tactics",
+    "label": "TACTICS",
+    "base": "#35518c",
+    "rim": "#7ea2ed",
+    "group": "Category",
+    "file": "textures/tactics.webp"
+  },
+  {
+    "id": "spell-buff",
+    "label": "SPELL BUFF",
+    "base": "#2662a3",
+    "rim": "#74b5fa",
+    "group": "Category",
+    "file": "textures/spell-buff.webp"
+  },
+  {
+    "id": "spell-debuff",
+    "label": "DEBUFF",
+    "base": "#962032",
+    "rim": "#e8687b",
+    "group": "Category",
+    "file": "textures/spell-debuff.webp"
+  },
+  {
+    "id": "generic-buff",
+    "label": "BUFF",
+    "base": "#2a7043",
+    "rim": "#6fd192",
+    "group": "Category",
+    "file": "textures/generic-buff.webp"
+  },
+  {
+    "id": "generic-debuff",
+    "label": "PENALTY",
+    "base": "#8c2626",
+    "rim": "#de6d6d",
+    "group": "Category",
+    "file": "textures/generic-debuff.webp"
+  },
+  {
+    "id": "burning",
+    "label": "BURNING",
+    "base": "#8f240e",
+    "rim": "#ff8833",
+    "group": "Combat",
+    "file": "textures/burning.webp"
+  },
+  {
+    "id": "frozen",
+    "label": "FROZEN",
+    "base": "#1e5c82",
+    "rim": "#9ae6ff",
+    "group": "Combat",
+    "file": "textures/frozen.webp"
+  },
+  {
+    "id": "shocked",
+    "label": "SHOCKED",
+    "base": "#253478",
+    "rim": "#91b8ff",
+    "group": "Combat",
+    "file": "textures/shocked.webp"
+  },
+  {
+    "id": "bleeding",
+    "label": "BLEEDING",
+    "base": "#6e1118",
+    "rim": "#e0434e",
+    "group": "Combat",
+    "file": "textures/bleeding.webp"
+  },
+  {
+    "id": "blessed",
+    "label": "BLESSED",
+    "base": "#9e771c",
+    "rim": "#ffe58f",
+    "group": "Combat",
+    "file": "textures/blessed.webp"
+  },
+  {
+    "id": "warded",
+    "label": "WARDED",
+    "base": "#1c4d8a",
+    "rim": "#6ec2ff",
+    "group": "Combat",
+    "file": "textures/warded.webp"
+  },
+  {
+    "id": "healing",
+    "label": "HEALING",
+    "base": "#1d7348",
+    "rim": "#7af0b0",
+    "group": "Combat",
+    "file": "textures/healing.webp"
+  },
+  {
+    "id": "hasted",
+    "label": "HASTED",
+    "base": "#1b6b7a",
+    "rim": "#7df2ff",
+    "group": "Combat",
+    "file": "textures/hasted.webp"
+  },
+  {
+    "id": "silenced",
+    "label": "SILENCED",
+    "base": "#3b324f",
+    "rim": "#9c8ec2",
+    "group": "Combat",
+    "file": "textures/silenced.webp"
+  },
+  {
+    "id": "stealth",
+    "label": "STEALTH",
+    "base": "#1b202e",
+    "rim": "#68789c",
+    "group": "Combat",
+    "file": "textures/stealth.webp"
+  },
+  {
+    "id": "gravity",
+    "label": "GRAVITY",
+    "base": "#381c59",
+    "rim": "#a770eb",
+    "group": "Combat",
+    "file": "textures/gravity.webp"
+  },
+  {
+    "id": "berserk",
+    "label": "BERSERK",
+    "base": "#591015",
+    "rim": "#ff4d57",
+    "group": "Combat",
+    "file": "textures/berserk.webp"
+  },
+  {
+    "id": "gem-ruby",
+    "label": "RUBY",
+    "base": "#7d0f24",
+    "rim": "#ff5c7a",
+    "group": "Gemstone",
+    "file": "textures/gem-ruby.webp"
+  },
+  {
+    "id": "gem-sapphire",
+    "label": "SAPPHIRE",
+    "base": "#133378",
+    "rim": "#69a2ff",
+    "group": "Gemstone",
+    "file": "textures/gem-sapphire.webp"
+  },
+  {
+    "id": "gem-emerald",
+    "label": "EMERALD",
+    "base": "#0f6138",
+    "rim": "#5ce69c",
+    "group": "Gemstone",
+    "file": "textures/gem-emerald.webp"
+  },
+  {
+    "id": "gem-amethyst",
+    "label": "AMETHYST",
+    "base": "#55237a",
+    "rim": "#c88cff",
+    "group": "Gemstone",
+    "file": "textures/gem-amethyst.webp"
+  },
+  {
+    "id": "gem-obsidian",
+    "label": "OBSIDIAN",
+    "base": "#14131c",
+    "rim": "#686285",
+    "group": "Gemstone",
+    "file": "textures/gem-obsidian.webp"
+  },
+  {
+    "id": "gem-jade",
+    "label": "JADE",
+    "base": "#256e57",
+    "rim": "#82d9bc",
+    "group": "Gemstone",
+    "file": "textures/gem-jade.webp"
+  },
+  {
+    "id": "gem-opal",
+    "label": "OPAL",
+    "base": "#526373",
+    "rim": "#c9e2f2",
+    "group": "Gemstone",
+    "file": "textures/gem-opal.webp"
+  },
+  {
+    "id": "gem-onyx",
+    "label": "ONYX",
+    "base": "#1c1c20",
+    "rim": "#757582",
+    "group": "Gemstone",
+    "file": "textures/gem-onyx.webp"
+  },
+  {
+    "id": "metal-gold",
+    "label": "GOLD",
+    "base": "#8f6b1e",
+    "rim": "#f7d472",
+    "group": "Material",
+    "file": "textures/metal-gold.webp"
+  },
+  {
+    "id": "metal-silver",
+    "label": "SILVER",
+    "base": "#666d78",
+    "rim": "#d0d8e3",
+    "group": "Material",
+    "file": "textures/metal-silver.webp"
+  },
+  {
+    "id": "metal-bronze",
+    "label": "BRONZE",
+    "base": "#704926",
+    "rim": "#cfa06e",
+    "group": "Material",
+    "file": "textures/metal-bronze.webp"
+  },
+  {
+    "id": "metal-copper",
+    "label": "COPPER",
+    "base": "#82452b",
+    "rim": "#e09572",
+    "group": "Material",
+    "file": "textures/metal-copper.webp"
+  },
+  {
+    "id": "metal-damascus",
+    "label": "DAMASCUS",
+    "base": "#3a404a",
+    "rim": "#9ba5b5",
+    "group": "Material",
+    "file": "textures/metal-damascus.webp"
+  },
+  {
+    "id": "metal-mithril",
+    "label": "MITHRIL",
+    "base": "#486882",
+    "rim": "#b8e1ff",
+    "group": "Material",
+    "file": "textures/metal-mithril.webp"
+  },
+  {
+    "id": "mat-leather",
+    "label": "LEATHER",
+    "base": "#4a2c1a",
+    "rim": "#a67553",
+    "group": "Material",
+    "file": "textures/mat-leather.webp"
+  },
+  {
+    "id": "mat-marble",
+    "label": "KINTSUGI",
+    "base": "#212026",
+    "rim": "#e0b85c",
+    "group": "Material",
+    "file": "textures/mat-marble.webp"
+  },
+  {
+    "id": "emotion-rage",
+    "label": "RAGE",
+    "base": "#8c1515",
+    "rim": "#ff6347",
+    "group": "Emotion",
+    "file": "textures/emotion-rage.webp"
+  },
+  {
+    "id": "emotion-serenity",
+    "label": "SERENITY",
+    "base": "#1d5e73",
+    "rim": "#82d4ed",
+    "group": "Emotion",
+    "file": "textures/emotion-serenity.webp"
+  },
+  {
+    "id": "emotion-sorrow",
+    "label": "SORROW",
+    "base": "#283c59",
+    "rim": "#85a8d9",
+    "group": "Emotion",
+    "file": "textures/emotion-sorrow.webp"
+  },
+  {
+    "id": "emotion-joy",
+    "label": "JOY",
+    "base": "#b06a1c",
+    "rim": "#ffd97d",
+    "group": "Emotion",
+    "file": "textures/emotion-joy.webp"
+  },
+  {
+    "id": "emotion-envy",
+    "label": "ENVY",
+    "base": "#2b6923",
+    "rim": "#95e858",
+    "group": "Emotion",
+    "file": "textures/emotion-envy.webp"
+  },
+  {
+    "id": "emotion-hope",
+    "label": "HOPE",
+    "base": "#7a4468",
+    "rim": "#f5b5d8",
+    "group": "Emotion",
+    "file": "textures/emotion-hope.webp"
+  },
+  {
+    "id": "solid-crimson",
+    "label": "CRIMSON",
+    "base": "#991f2b",
+    "rim": "#e86b78",
+    "group": "Solid",
+    "file": "textures/solid-crimson.webp"
+  },
+  {
+    "id": "solid-cobalt",
+    "label": "COBALT",
+    "base": "#214b99",
+    "rim": "#75a3f5",
+    "group": "Solid",
+    "file": "textures/solid-cobalt.webp"
+  },
+  {
+    "id": "solid-emerald",
+    "label": "EMERALD",
+    "base": "#1e7843",
+    "rim": "#6fd698",
+    "group": "Solid",
+    "file": "textures/solid-emerald.webp"
+  },
+  {
+    "id": "solid-amber",
+    "label": "AMBER",
+    "base": "#b07419",
+    "rim": "#f5c469",
+    "group": "Solid",
+    "file": "textures/solid-amber.webp"
+  },
+  {
+    "id": "solid-violet",
+    "label": "VIOLET",
+    "base": "#612c8c",
+    "rim": "#b882e6",
+    "group": "Solid",
+    "file": "textures/solid-violet.webp"
+  },
+  {
+    "id": "solid-rose",
+    "label": "ROSE",
+    "base": "#a8366c",
+    "rim": "#f28abc",
+    "group": "Solid",
+    "file": "textures/solid-rose.webp"
+  },
+  {
+    "id": "solid-teal",
+    "label": "TEAL",
+    "base": "#1a7075",
+    "rim": "#6fd4db",
+    "group": "Solid",
+    "file": "textures/solid-teal.webp"
+  },
+  {
+    "id": "solid-ivory",
+    "label": "IVORY",
+    "base": "#787060",
+    "rim": "#d6ccb8",
+    "group": "Solid",
+    "file": "textures/solid-ivory.webp"
+  },
+  {
+    "id": "solid-slate",
+    "label": "SLATE",
+    "base": "#444c59",
+    "rim": "#9aa6ba",
+    "group": "Solid",
+    "file": "textures/solid-slate.webp"
+  },
+  {
+    "id": "solid-obsidian",
+    "label": "OBSIDIAN",
+    "base": "#1b1b20",
+    "rim": "#686878",
+    "group": "Solid",
+    "file": "textures/solid-obsidian.webp"
+  }
+]
