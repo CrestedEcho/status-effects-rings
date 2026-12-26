@@ -1,9 +1,16 @@
 {
   "SER": {
+    "Controls": {
+      "openManager": "Status Effects Ring Manager"
+    },
     "Settings": {
       "enabled": {
         "name": "Enable Status Effect Rings",
         "hint": "Render tabletop-style curved-text rings around tokens for active conditions, spells, spellsongs, and buffs."
+      },
+      "allowPlayerCustomRings": {
+        "name": "Allow Players to Use Effect Ring Manager",
+        "hint": "Show the Effect Ring Manager button in Token Controls for players and allow them to save their own custom rings and apply them to ally or enemy tokens."
       },
       "hideCornerIcons": {
         "name": "Hide Default Corner Status Icons",

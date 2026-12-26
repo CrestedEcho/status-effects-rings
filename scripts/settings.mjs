@@ -15,6 +15,19 @@ export function registerSettings(onChange) {
     onChange: trigger,
   });
 
+  game.settings.register(MODULE_ID, "allowPlayerCustomRings", {
+    name: "SER.Settings.allowPlayerCustomRings.name",
+    hint: "SER.Settings.allowPlayerCustomRings.hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => {
+      ui.controls?.render({ reset: false });
+      trigger();
+    },
+  });
+
   game.settings.register(MODULE_ID, "hideCornerIcons", {
     name: "SER.Settings.hideCornerIcons.name",
     hint: "SER.Settings.hideCornerIcons.hint",
@@ -126,6 +139,7 @@ export function getModuleConfig() {
 
   return {
     enabled: Boolean(game.settings.get(MODULE_ID, "enabled")),
+    allowPlayerCustomRings: Boolean(game.settings.get(MODULE_ID, "allowPlayerCustomRings")),
     hideCornerIcons: Boolean(game.settings.get(MODULE_ID, "hideCornerIcons")),
     rotationMode: String(game.settings.get(MODULE_ID, "rotationMode") || "selected"),
     rotationSpeed: Number(game.settings.get(MODULE_ID, "rotationSpeed") || 0.55),

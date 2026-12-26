@@ -23,7 +23,7 @@ jobs:
           fi
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           mkdir -p /tmp/pkg/status-effects-rings
-          cp -r module.json README.md assets data lang scripts /tmp/pkg/status-effects-rings/
+          cp -r module.json README.md assets data lang scripts styles /tmp/pkg/status-effects-rings/
           (cd /tmp/pkg && zip -r "$GITHUB_WORKSPACE/module.zip" status-effects-rings)
       - name: Publish GitHub Release
         env:

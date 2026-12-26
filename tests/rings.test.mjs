@@ -110,3 +110,44 @@ test("packRingPages promotes 15-22 char labels to 2-arc half-rings instead of cr
     ]
   );
 });
+
+import {
+  normalizeCustomRing,
+  upsertSavedRing,
+  removeSavedRing,
+  applyRingToTokenList,
+  removeRingFromTokenList,
+  customRingToEntry,
+} from "../scripts/rules/custom-rings.mjs";
+
+test("custom ring CRUD normalizes, saves per-user, and applies/removes on tokens cleanly", () => {
+  const ring = normalizeCustomRing({ label: "morale", color: "#d4af37", texture: "custom/morale.webp" }, "user1");
+  assert.equal(ring.label, "MORALE");
+  assert.equal(ring.color, "#d4af37");
+  assert.equal(ring.createdBy, "user1");
+
+  let saved = upsertSavedRing([], ring);
+  assert.equal(saved.length, 1);
+
+  const updated = { ...ring, label: "BATTLE SONG" };
+  saved = upsertSavedRing(saved, updated);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].label, "BATTLE SONG");
+
+  let applied = applyRingToTokenList([], updated);
+  assert.equal(applied.length, 1);
+  // Applying again with same label replaces instead of duplicating
+  applied = applyRingToTokenList(applied, { ...updated, id: "other_id", color: "#ffffff" });
+  assert.equal(applied.length, 1);
+  assert.equal(applied[0].color, "#ffffff");
+
+  const entry = customRingToEntry(applied[0]);
+  assert.equal(entry.isCustom, true);
+  assert.equal(entry.label, "BATTLE SONG");
+
+  applied = removeRingFromTokenList(applied, "other_id");
+  assert.equal(applied.length, 0);
+
+  saved = removeSavedRing(saved, ring.id);
+  assert.equal(saved.length, 0);
+});

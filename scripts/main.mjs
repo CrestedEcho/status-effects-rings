@@ -1,21 +1,69 @@
 import { MODULE_ID } from "../data/presets.mjs";
 import { registerSettings } from "./settings.mjs";
+import { registerSocketHandlers } from "./socket.mjs";
 import { StatusRingManager } from "./render/ring-manager.mjs";
+import { StatusRingManagerApp } from "./apps/ring-manager-app.mjs";
 
 const manager = new StatusRingManager();
+let ringManagerApp = null;
+
+function openRingManager() {
+  const allowed = game.user?.isGM || game.settings.get(MODULE_ID, "allowPlayerCustomRings");
+  if (!allowed) {
+    ui.notifications?.warn("The GM has disabled the Effect Ring Manager for players.");
+    return;
+  }
+  if (!ringManagerApp) {
+    ringManagerApp = new StatusRingManagerApp();
+  }
+  ringManagerApp.render({ force: true });
+}
 
 Hooks.once("init", () => {
   registerSettings(() => manager.refreshAll(true));
 });
 
 Hooks.once("ready", () => {
+  registerSocketHandlers();
   const mod = game.modules.get(MODULE_ID);
   if (mod) {
     mod.api = {
       manager,
+      openManager: openRingManager,
       refreshAll: (clearCache = false) => manager.refreshAll(clearCache),
       refreshToken: (token) => manager.refreshToken(token),
     };
+  }
+});
+
+/**
+ * Add the square Effect Ring Manager button under Foundry's Token Controls menu.
+ * Supports both Foundry v13+ object controls and v12 array controls.
+ */
+Hooks.on("getSceneControlButtons", (controls) => {
+  const allowed = game.user?.isGM || game.settings.get(MODULE_ID, "allowPlayerCustomRings");
+  if (!allowed) return;
+
+  const toolDef = {
+    name: "status-effects-rings-manager",
+    title: "SER.Controls.openManager",
+    icon: "fa-solid fa-ring",
+    button: true,
+    visible: true,
+    onChange: () => openRingManager(),
+    onClick: () => openRingManager(),
+  };
+
+  if (Array.isArray(controls)) {
+    const tokenControls = controls.find((c) => c.name === "token" || c.name === "tokens");
+    if (tokenControls && Array.isArray(tokenControls.tools)) {
+      tokenControls.tools.push(toolDef);
+    }
+  } else if (controls && typeof controls === "object") {
+    const tokenControls = controls.tokens ?? controls.token;
+    if (tokenControls?.tools && typeof tokenControls.tools === "object") {
+      tokenControls.tools["status-effects-rings-manager"] = toolDef;
+    }
   }
 });
 
@@ -39,12 +87,25 @@ Hooks.on("refreshToken", (token) => {
   manager.refreshToken(token);
 });
 
+Hooks.on("updateToken", (tokenDoc, changes) => {
+  if (changes?.flags?.[MODULE_ID] !== undefined || changes?.hidden !== undefined) {
+    const token = tokenDoc.object ?? canvas?.tokens?.get(tokenDoc.id);
+    if (token) manager.refreshToken(token);
+    if (ringManagerApp?.rendered) ringManagerApp.render({ force: true });
+  }
+});
+
 Hooks.on("destroyToken", (token) => {
   manager.destroyToken(token);
 });
 
 Hooks.on("controlToken", (token) => {
   manager.refreshToken(token);
+  if (ringManagerApp?.rendered) ringManagerApp.render({ force: true });
+});
+
+Hooks.on("targetToken", () => {
+  if (ringManagerApp?.rendered) ringManagerApp.render({ force: true });
 });
 
 Hooks.on("hoverToken", (token) => {

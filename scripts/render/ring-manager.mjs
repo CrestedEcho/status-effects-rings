@@ -1,4 +1,6 @@
+import { MODULE_ID } from "../../data/presets.mjs";
 import { collectRingEntries, packRingPages } from "../rules/effect-filter.mjs";
+import { customRingToEntry } from "../rules/custom-rings.mjs";
 import { getRingPageTexture, clearRingTextureCache } from "./ring-texture.mjs";
 import { getModuleConfig } from "../settings.mjs";
 
@@ -51,9 +53,6 @@ export class StatusRingManager {
     this._tickerFn = null;
   }
 
-  /**
-   * Refresh every placeable token on the active canvas.
-   */
   refreshAll(clearCache = false) {
     if (clearCache) clearRingTextureCache();
     if (!canvas?.tokens?.placeables) return;
@@ -62,9 +61,6 @@ export class StatusRingManager {
     }
   }
 
-  /**
-   * Refresh all tokens belonging to a specific actor.
-   */
   refreshActor(actor) {
     if (!actor || !canvas?.tokens?.placeables) return;
     const tokens = typeof actor.getActiveTokens === "function"
@@ -75,23 +71,21 @@ export class StatusRingManager {
     }
   }
 
-  /**
-   * Rebuild or update the ring state for a single token.
-   */
   async refreshToken(token) {
     if (!token || token.destroyed) return;
     const cfg = getModuleConfig();
 
-    // Toggle Foundry's default corner status icons cleanly
     this._syncCornerIcons(token, cfg.enabled && cfg.hideCornerIcons);
 
-    if (!cfg.enabled || !token.actor) {
+    if (!cfg.enabled) {
       this.destroyToken(token);
       return;
     }
 
     const actor = token.actor;
-    const effects = Array.from(actor.allApplicableEffects ? actor.allApplicableEffects() : (actor.effects ?? []));
+    const effects = actor
+      ? Array.from(actor.allApplicableEffects ? actor.allApplicableEffects() : (actor.effects ?? []))
+      : [];
     const disposition = token.document?.disposition ?? 0;
     const isHostileOrNeutral = disposition <= 0;
 
@@ -102,6 +96,14 @@ export class StatusRingManager {
       customOverrides: cfg.customOverrides,
       resolveOriginItemType: (eff) => resolveOriginItemType(eff, actor),
     });
+
+    // Merge token-applied custom rings from the Effect Ring Manager
+    const appliedCustom = token.document?.getFlag?.(MODULE_ID, "appliedRings") ?? [];
+    if (Array.isArray(appliedCustom) && appliedCustom.length > 0) {
+      for (const ring of appliedCustom) {
+        entries.push(customRingToEntry(ring));
+      }
+    }
 
     if (entries.length === 0) {
       this.destroyToken(token);
@@ -165,7 +167,6 @@ export class StatusRingManager {
     container.addChild(activeSprite);
     container.addChild(nextSprite);
 
-    // Insert at bottom of token container so it sits cleanly on the ground plane beneath token borders/overlays
     token.addChildAt(container, 0);
 
     return {
@@ -238,11 +239,9 @@ export class StatusRingManager {
         continue;
       }
 
-      // 1. Respect token visibility on the canvas
       state.container.visible = Boolean(token.visible);
       if (!state.container.visible) continue;
 
-      // 2. Smooth rotation when selected (or per user setting)
       const targetSpeed = this._shouldRotate(token, cfg.rotationMode) ? cfg.rotationSpeed : 0;
       const accel = 6.0;
       state.rotVelocity += (targetSpeed - state.rotVelocity) * Math.min(1, accel * dt);
@@ -250,12 +249,10 @@ export class StatusRingManager {
         state.container.rotation = (state.container.rotation + state.rotVelocity * dt) % (Math.PI * 2);
       }
 
-      // 3. Subtle breathing scale pulse so rings feel alive without distracting
       state.pulsePhase = (state.pulsePhase + dt * 1.8) % (Math.PI * 2);
       const breath = 1 + Math.sin(state.pulsePhase) * 0.012;
       state.container.scale.set(breath, breath);
 
-      // 4. Multi-page cycling every cycleSeconds with smooth crossfade
       if (state.textures.length > 1) {
         if (!state.fading) {
           state.cycleElapsed += dt;
